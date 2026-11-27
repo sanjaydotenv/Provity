@@ -182,24 +182,15 @@ const ManagementTaskDetails = () => {
   const progress =
     totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
-  // ==========================================
-  // PLAN EXPIRATION COUNTDOWN
-  // ==========================================
-
-  // ==========================================
-  // PLAN COUNTDOWN
-  // ==========================================
-
   const DAY = 1000 * 60 * 60 * 24;
 
   const duration = Number(latestPlan?.duration || 0);
 
-  // PLAN CREATION TIME
   const createdTime = latestPlan?.createdAt
     ? new Date(latestPlan.createdAt).getTime()
     : 0;
 
-  // EXPIRY TIME = CREATION TIME + DURATION
+  // EXPIRY = CREATION TIME + DURATION
   const endTime = createdTime + duration * DAY;
 
   // VALIDATION
@@ -216,13 +207,13 @@ const ManagementTaskDetails = () => {
   const isPlanExpired = !isValidPlan || remainingTime === 0;
 
   // DAYS LEFT
-  const countdownDays = Math.ceil(remainingTime / DAY);
+  const countdownDays = Math.floor(remainingTime / DAY);
 
   // LAST 24 HOURS
   const showLiveCountdown = !isPlanExpired && remainingTime <= DAY;
 
   // HOURS, MINUTES, SECONDS
-  const hours = Math.floor((remainingTime / (1000 * 60 * 60)) % 24);
+  const hours = Math.floor(remainingTime / (1000 * 60 * 60));
 
   const minutes = Math.floor((remainingTime / (1000 * 60)) % 60);
 
@@ -805,9 +796,7 @@ const ManagementTaskDetails = () => {
                   {
                     icon: FiCalendar,
                     label: "Created On",
-                    value: formatDate(
-                      latestPlan.startDate,
-                    ),
+                    value: formatDate(latestPlan.startDate),
                   },
                   {
                     icon: FiFlag,
