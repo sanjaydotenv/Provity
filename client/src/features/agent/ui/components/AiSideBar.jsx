@@ -2,12 +2,14 @@ import {
   Bot,
   Plus,
   PanelLeftClose,
-  MessageSquare,
-  Search,
-  Trash2,
   MoreHorizontal,
+  MessageSquare,
 } from "lucide-react";
+import { useSelector } from "react-redux";
+
 const AiSideBar = () => {
+  const { allConversation } = useSelector((state) => state.chat);
+
   return (
     <aside className="w-[270px] shrink-0 h-full border-r border-white/10 bg-[#0a0a0a] flex flex-col">
       {/* Sidebar Header */}
@@ -36,9 +38,31 @@ const AiSideBar = () => {
       </div>
 
       {/* History */}
-      <div className="flex-1 overflow-y-auto px-3 pb-4 no-scrollbar">
-   
+      <div className="flex-1 overflow-y-auto px-3 pb-4 no-scrollbar space-y-1">
+        {allConversation?.map((conversation) => (
+          <div
+            key={conversation._id}
+            className="group flex items-center justify-between gap-3 px-3 py-3 rounded-xl cursor-pointer
+      text-gray-400 hover:text-white hover:bg-[#252323]
+      transition-all duration-200 border border-transparent hover:border-white/[0.05]"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <MessageSquare
+                size={16}
+                className="shrink-0 text-gray-500 group-hover:text-[#FC6C26] transition-colors"
+              />
 
+              <span className="text-sm font-medium truncate">
+                {conversation.title || "New Conversation"}
+              </span>
+            </div>
+
+            <MoreHorizontal
+              size={17}
+              className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-400 hover:text-white"
+            />
+          </div>
+        ))}
       </div>
 
       {/* Sidebar Footer */}

@@ -2,8 +2,19 @@ import { Send, Activity, Paperclip, Mic, PanelLeftOpen } from "lucide-react";
 import AiSideBar from "../components/AiSideBar";
 import AiMessageArea from "../components/AiMessageArea";
 import BackBtn from "../../../provity/ui/components/BackBtn";
-
+import { useChatHook } from "../../hooks/chatHook";
+import { useEffect } from "react";
+import { useSelector } from "react-redux";
 const AIAgentPage = () => {
+  const { accessToken } = useSelector((state) => state.auth);
+
+  const { handleAllConversation } = useChatHook();
+
+  useEffect(() => {
+    if (!accessToken) return;
+    handleAllConversation(accessToken);
+  }, [accessToken]);
+  
   return (
     <div className="w-full h-screen overflow-hidden bg-[var(--main-bg)] text-[var(--text-color)] flex">
       {/* SIDEBAR */}
