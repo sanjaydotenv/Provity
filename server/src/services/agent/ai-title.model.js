@@ -1,5 +1,5 @@
 import { ChatGroq } from "@langchain/groq";
-import { _config } from "../../config/config";
+import { _config } from "../../config/config.js";
 import * as z from "zod";
 import { SystemMessage, HumanMessage } from "langchain";
 
@@ -35,7 +35,7 @@ const generateTitle = async (content) => {
 
   const humanMessage = new HumanMessage(content);
 
-  const title = await titleModel.invoke([systemMessage, humanMessage]);
+  const title = await structureModel.invoke([systemMessage, humanMessage]);
 
   return title;
 };

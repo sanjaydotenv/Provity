@@ -7,7 +7,19 @@ const handleConversation = async (req, res) => {
   const { id } = req.user;
 
   if (!conversationId) {
-    const title = await generateTitle(content)
-    console.log(title)
+    const { title } = await generateTitle(content);
+    await conversationModel.create({
+      userId: id,
+      title,
+    });
+  } else {
+    const isConversationExists =
+      await conversationModel.findById(conversationId);
+
+      if (!isConversationExists){
+        AppError("Conversation not found" , 404)
+      }
   }
 };
+
+export default { handleConversation };
