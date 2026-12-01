@@ -80,4 +80,38 @@ const handleConversation = async (req, res) => {
   });
 };
 
-export default { handleConversation };
+const getConversationByConversationId = async (req, res) => {
+  const { conversationId } = req.params;
+
+  if (!conversationId) {
+    AppError("conversation Id is required", 401);
+  }
+
+  const conversation = await conversationModel.findById(conversationId);
+
+  if (!conversation) {
+    AppError("conversation not found", 404);
+  }
+
+  res.status(200).json({
+    message: "Conversation fetched",
+    conversation,
+  });
+};
+
+const getAllConversationByUserId = async (req, res) => {
+  const { id } = req.user;
+
+  const conversations = await conversationModel.find({ userId: id });
+
+  return res.status(200).json({
+    message: "All Convesration fetched successfully",
+    conversations,
+  });
+};
+
+export default {
+  handleConversation,
+  getConversationByConversationId,
+  getAllConversationByUserId,
+};
