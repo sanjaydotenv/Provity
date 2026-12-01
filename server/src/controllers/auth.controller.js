@@ -77,7 +77,7 @@ const emailVerifictionController = async (req, res) => {
   );
 
   res.cookie("refreshToken", refreshToken, {
-    httpOnlt: true,
+    httpOnly: true,
     maxAge: 7 * 24 * 60 * 60 * 10000,
   });
 
@@ -131,6 +131,7 @@ const userLoginController = async (req, res) => {
       id: user._id,
     },
     _config.JWT_ACCESS_SECRET,
+    { expiresIn: "15m" },
   );
 
   const refreshToken = jwt.sign(
@@ -138,10 +139,11 @@ const userLoginController = async (req, res) => {
       id: user._id,
     },
     _config.JWT_REFRESH_SECRET,
+    { expiresIn: "7d" },
   );
 
   res.cookie("refreshToken", refreshToken, {
-    httpOnlt: true,
+    httpOnly: true,
     maxAge: 7 * 24 * 60 * 60 * 10000,
   });
 
