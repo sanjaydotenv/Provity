@@ -10,4 +10,5 @@ route.get("/get-conversation/:conversationId" , authentication , chatController.
 
 route.get("/get-all-conversation" , authentication , chatController.getAllConversationByUserId)
 
+route.get("/get-all-messages/:conversationId" , authentication , chatController.getMessagesByConversationId)
 export default route;
