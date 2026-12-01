@@ -1,13 +1,7 @@
-import {
-  Send,
-  Sparkles,
-  Activity,
-  Paperclip,
-  Mic,
-  PanelLeftOpen,
-} from "lucide-react";
+import { Send, Activity, Paperclip, Mic, PanelLeftOpen } from "lucide-react";
 import AiSideBar from "../components/AiSideBar";
 import AiMessageArea from "../components/AiMessageArea";
+import BackBtn from "../../../provity/ui/components/BackBtn";
 
 const AIAgentPage = () => {
   return (
@@ -36,10 +30,13 @@ const AIAgentPage = () => {
             </div>
           </div>
 
-          <button className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 text-xs text-white/60 hover:bg-white/5 transition">
-            <Activity size={15} />
-            Agent Activity
-          </button>
+          <div className="flex gap-5 items-center">
+            <button className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 text-xs text-white/60 hover:bg-white/5 transition">
+              <Activity size={15} />
+              Agent Activity
+            </button>
+            <BackBtn />
+          </div>
         </header>
 
         {/* Chat Workspace */}
