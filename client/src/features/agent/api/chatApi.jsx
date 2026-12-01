@@ -7,3 +7,14 @@ export const getAllConversationAPI = async (accessToken) => {
     },
   });
 };
+
+export const getAllMessagesByConversationIdAPI = async (
+  conversationId,
+  accessToken,
+) => {
+  return await axiosInsatnce.get(`/agent/get-all-messages/${conversationId}` , {
+    headers: {
+      Authorization: `Bearer ${accessToken}`
+    }
+  });
+};

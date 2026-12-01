@@ -6,9 +6,12 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { useSelector } from "react-redux";
+import { useChatHook } from "../../hooks/chatHook";
 
 const AiSideBar = () => {
   const { allConversation } = useSelector((state) => state.chat);
+
+  const { handleAllMessagesByConversationId } = useChatHook();
 
   return (
     <aside className="w-[270px] shrink-0 h-full border-r border-white/10 bg-[#0a0a0a] flex flex-col">
@@ -41,6 +44,7 @@ const AiSideBar = () => {
       <div className="flex-1 overflow-y-auto px-3 pb-4 no-scrollbar space-y-1">
         {allConversation?.map((conversation) => (
           <div
+            onClick={() => handleAllMessagesByConversationId(conversation._id)}
             key={conversation._id}
             className="group flex items-center justify-between gap-3 px-3 py-3 rounded-xl cursor-pointer
       text-gray-400 hover:text-white hover:bg-[#252323]
