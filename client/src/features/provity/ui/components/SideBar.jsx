@@ -5,11 +5,10 @@ import { IoClose, IoHandLeft, IoHome } from "react-icons/io5";
 import { useNavigateHook } from "../../hooks/NavigationHook";
 import { FiArrowUpRight, FiPlus } from "react-icons/fi";
 import { FiAnchor } from "react-icons/fi";
-
+import { TbTopologyComplex } from "react-icons/tb";
 
 const SideBar = ({ data, sidebarOpen, setSidebarOpen }) => {
   const { navigate } = useNavigateHook();
-
 
   return (
     <aside
@@ -84,7 +83,7 @@ const SideBar = ({ data, sidebarOpen, setSidebarOpen }) => {
           <FiArrowUpRight className="ml-auto text-white/25" />
         </button>
 
-         <button
+        <button
           onClick={() => {
             setSidebarOpen(false);
             navigate("/dashboard/manage");
@@ -93,6 +92,17 @@ const SideBar = ({ data, sidebarOpen, setSidebarOpen }) => {
         >
           <IoHandLeft />
           Management
+          <FiArrowUpRight className="ml-auto text-white/25" />
+        </button>
+        <button
+          onClick={() => {
+            setSidebarOpen(false);
+            navigate("/dashboard/agent");
+          }}
+          className="flex items-center gap-3 rounded-xl border border-transparent px-4 py-3.5 text-left text-sm text-white/55 transition hover:border-white/[0.08] hover:bg-white/[0.04] hover:text-white"
+        >
+          <TbTopologyComplex />
+          AI Agent
           <FiArrowUpRight className="ml-auto text-white/25" />
         </button>
       </nav>

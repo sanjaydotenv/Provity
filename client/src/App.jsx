@@ -16,6 +16,7 @@ import ManagementPlanDetails from "./features/provity/ui/components/ManagementPl
 import ManagementTaskDetails from "./features/provity/ui/pages/ManagementTaskDetails";
 import ForMePage from "./features/provity/ui/pages/ForMePage";
 import ManagePage from "./features/provity/ui/pages/ManagePage";
+import AIAgentPage from "./features/agent/ui/pages/AIAgentPage";
 
 const RootLayout = () => {
   return (
@@ -68,24 +69,28 @@ const router = createBrowserRouter([
       },
       {
         path: "/dashboard/management/create-plan",
-        element: <CreatePlanForm />
+        element: <CreatePlanForm />,
       },
       {
         path: "/dashboard/management/details",
-        element: <ManagementPlanDetails />
+        element: <ManagementPlanDetails />,
       },
       {
         path: "/dashboard/managementTask/details",
-        element: <ManagementTaskDetails />
+        element: <ManagementTaskDetails />,
       },
       {
         path: "/dashboard/forme",
-        element: <ForMePage />
+        element: <ForMePage />,
       },
       {
         path: "/dashboard/manage",
-        element: <ManagePage />
-      }
+        element: <ManagePage />,
+      },
+      {
+        path: "/dashboard/agent",
+        element: <AIAgentPage />,
+      },
     ],
   },
 ]);
