@@ -17,26 +17,30 @@ const userRegisterController = async (req, res) => {
 
   const hashPassword = await bcrypt.hash(Password, 12);
 
-  const OTP = Math.floor(1000 + Math.random() * 9000);
+  // const OTP = Math.floor(1000 + Math.random() * 9000);
 
   await userModel.create({
     UserName,
     Email,
     Password: hashPassword,
     PhoneNo,
-    EmailOTP: OTP,
+    // EmailOTP: OTP,
   });
 
-  await sendEmail(
-    Email,
-    "Verify Your Email Address | ProVity",
-    `Hi ${UserName}, your verification code is ${OTP}. It expires in 5 minutes.`,
-    verificationEmailTemplate(UserName, OTP),
-  );
+  // await sendEmail(
+  //   Email,
+  //   "Verify Your Email Address | ProVity",
+  //   `Hi ${UserName}, your verification code is ${OTP}. It expires in 5 minutes.`,
+  //   verificationEmailTemplate(UserName, OTP),
+  // );
 
-  return res.status(201).json({
-    success: true,
-    message: "Registration successfull. Please verify your email.",
+  // return res.status(201).json({
+  //   success: true,
+  //   message: "Registration successfull. Please verify your email.",
+  // });
+
+  res.status(201).json({
+    message: "User Registration Successfully",
   });
 };
 
@@ -102,24 +106,49 @@ const userLoginController = async (req, res) => {
     throw new AppError("Something went wrong");
   }
 
-  const OTP = Math.floor(1000 + Math.random() * 9000);
+  // const OTP = Math.floor(1000 + Math.random() * 9000);
 
-  await userModel.findByIdAndUpdate(user._id, {
-    EmailOTP: OTP,
-    isVerified: true,
-  });
+  // await userModel.findByIdAndUpdate(user._id, {
+  //   EmailOTP: OTP,
+  //   isVerified: true,
+  // });
 
-  await sendEmail(
-    Email,
-    "Verify Your Email Address | ProVity",
-    `Hi ${user.UserName}, your verification code is ${OTP}. It expires in 5 minutes.`,
-    verificationEmailTemplate(user.UserName, OTP),
+  // await sendEmail(
+  //   Email,
+  //   "Verify Your Email Address | ProVity",
+  //   `Hi ${user.UserName}, your verification code is ${OTP}. It expires in 5 minutes.`,
+  //   verificationEmailTemplate(user.UserName, OTP),
+  // );
+
+  // return res.status(200).json({
+  //   message:
+  //     "Login successfully complete, Please complete Email OTP Verification",
+  //     Email
+  // });
+
+  const accessToken = jwt.sign(
+    {
+      id: user._id,
+    },
+    _config.JWT_ACCESS_SECRET,
   );
 
-  return res.status(200).json({
-    message:
-      "Login successfully complete, Please complete Email OTP Verification",
-      Email
+  const refreshToken = jwt.sign(
+    {
+      id: user._id,
+    },
+    _config.JWT_REFRESH_SECRET,
+  );
+
+  res.cookie("refreshToken", refreshToken, {
+    httpOnlt: true,
+    maxAge: 7 * 24 * 60 * 60 * 10000,
+  });
+
+  res.status(200).json({
+    message: "User login Successfully",
+    user,
+    accessToken,
   });
 };
 

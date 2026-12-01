@@ -24,29 +24,59 @@ const handleConversation = async (req, res) => {
     }
   }
 
-  const previousMessages = messageModel
-    .find({
-      conversationId: conversation._id,
-    })
-    .map((msg) => {
-      if (msg.role === "user") {
-        return new HumanMessage(msg.content);
-      }
+  const allMessages = await messageModel.find({
+    conversationId: conversation._id,
+  });
 
-      if (msg.role === "assistant") {
-        return new AIMessage(msg.content);
-      }
+  const previousMessages = allMessages.map((msg) => {
+    if (msg.role === "user") {
+      return new HumanMessage(msg.content);
+    }
 
-      return null;
-    });
+    if (msg.role === "assistant") {
+      return new AIMessage(msg.content);
+    }
+
+    return null;
+  });
 
   const messages = [...previousMessages, new HumanMessage(content)];
 
-  const response = await model.invoke(messages);
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.flushHeaders();
 
-  console.log(response)
-  res.status(200).json({
-    message: response,
+  res.write(
+    `data: ${JSON.stringify({
+      conversationId: conversation._id,
+      title: conversation.title,
+    })}
+    `,
+  );
+
+  await messageModel.create({
+    role: "user",
+    content,
+    conversationId: conversation._id,
+  });
+
+  const stream = await model.stream(messages);
+
+  let assistant = "";
+  for await (const chunk of stream) {
+    if (chunk.content) {
+      assistant += chunk.content;
+      res.write(`data: ${JSON.stringify(chunk.content)}\n\n`);
+    }
+  }
+
+  res.end();
+
+  await messageModel.create({
+    role: "assistant",
+    content: assistant,
+    conversationId: conversation._id,
   });
 };
 
