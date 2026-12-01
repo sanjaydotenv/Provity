@@ -1,19 +1,12 @@
-import { useState } from "react";
 import AiHelloMsg from "./AiHelloMsg";
 import { useSelector } from "react-redux";
 
 const AiMessageArea = () => {
-  const [temp, setTemp] = useState(false);
-
-  const { messages } = useSelector((state) => state.chat);
-
-  console.log(messages);
+  const { messages, currentConversation } = useSelector((state) => state.chat);
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center py-12 overflow-y-auto no-scrollbar">
-      {temp ? (
-        <AiHelloMsg />
-      ) : (
+      {currentConversation ? (
         <div className="h-full w-full flex flex-col gap-6 p-5 overflow-y-auto no-scrollbar ">
           {messages?.map((msg, index) => (
             <div
@@ -34,6 +27,8 @@ const AiMessageArea = () => {
             </div>
           ))}
         </div>
+      ) : (
+        <AiHelloMsg />
       )}
     </div>
   );

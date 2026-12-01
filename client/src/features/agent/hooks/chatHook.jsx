@@ -3,7 +3,11 @@ import {
   getAllMessagesByConversationIdAPI,
 } from "../api/chatApi";
 import { useDispatch, useSelector } from "react-redux";
-import { setAllConversation, setMessages } from "../state/chat.slice";
+import {
+  setAllConversation,
+  setCurrentConversation,
+  setMessages,
+} from "../state/chat.slice";
 
 export const useChatHook = () => {
   const dispatch = useDispatch();
@@ -20,6 +24,7 @@ export const useChatHook = () => {
       accessToken,
     );
     dispatch(setMessages(response.data.messages));
+    dispatch(setCurrentConversation(response.data.messages[0].conversationId));
   };
 
   return { handleAllConversation, handleAllMessagesByConversationId };

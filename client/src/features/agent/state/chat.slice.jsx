@@ -7,6 +7,7 @@ const chatSlice = createSlice({
     messages: [],
     conversation: null,
     aiLatestMessages: null,
+    currentConversation: null,
   },
   reducers: {
     setAllConversation: (state, action) => {
@@ -15,8 +16,11 @@ const chatSlice = createSlice({
     setMessages: (state, action) => {
       state.messages = action.payload;
     },
+    setCurrentConversation: (state, action) => {
+      state.currentConversation = action.payload;
+    },
   },
 });
 
-export const { setAllConversation, setMessages } = chatSlice.actions;
+export const { setAllConversation, setMessages , setCurrentConversation } = chatSlice.actions;
 export default chatSlice.reducer;

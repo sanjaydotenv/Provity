@@ -5,10 +5,12 @@ import {
   MoreHorizontal,
   MessageSquare,
 } from "lucide-react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useChatHook } from "../../hooks/chatHook";
+import { setCurrentConversation } from "../../state/chat.slice";
 
 const AiSideBar = () => {
+  const dispatch = useDispatch();
   const { allConversation } = useSelector((state) => state.chat);
 
   const { handleAllMessagesByConversationId } = useChatHook();
@@ -34,7 +36,10 @@ const AiSideBar = () => {
 
       {/* New Chat */}
       <div className="p-3">
-        <button className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[var(--primary-color)] text-white text-sm font-medium hover:bg-[var(--primary-color2)] transition">
+        <button
+          onClick={() => dispatch(setCurrentConversation(null))}
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[var(--primary-color)] text-white text-sm font-medium hover:bg-[var(--primary-color2)] transition"
+        >
           <Plus size={17} />
           New Chat
         </button>
