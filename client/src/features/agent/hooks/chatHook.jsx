@@ -1,4 +1,5 @@
 import {
+  chatAPI,
   getAllConversationAPI,
   getAllMessagesByConversationIdAPI,
 } from "../api/chatApi";
@@ -13,13 +14,10 @@ import { useState } from "react";
 
 export const useChatHook = () => {
   const dispatch = useDispatch();
-  const [userMessage, setUserMessage] = useState({
-    role: "user",
-    content: "",
-  });
+  const [userMessage, setUserMessage] = useState("");
 
   const { accessToken } = useSelector((state) => state.auth);
-  const { messages } = useSelector((state) => state.chat);
+  const { currentConversation } = useSelector((state) => state.chat);
 
   const handleAllConversation = async (accessToken) => {
     const response = await getAllConversationAPI(accessToken);
@@ -39,22 +37,41 @@ export const useChatHook = () => {
   const handleUserMessage = (e) => {
     const msg = e.target.value;
 
-    console.log(msg);
-    setUserMessage({ ...userMessage, content: msg });
+    setUserMessage(msg);
   };
 
   const handleUserMessageSend = async () => {
-    if (!userMessage.content?.trim()) return;
+    console.log(userMessage);
 
     // New message object
     const newMessage = {
       role: "user",
-      content: userMessage.content,
+      content: userMessage,
     };
 
     dispatch(addMessage(newMessage));
 
-    
+    const response = await chatAPI(
+      userMessage,
+      currentConversation,
+      accessToken,
+    );
+
+    const reader = response.body.getReader();
+
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+
+      if (done) break;
+
+      const chunk = decoder.decode(value, {
+        stream: true,
+      });
+
+      console.log(chunk);
+    }
   };
 
   return {
