@@ -2,7 +2,7 @@ import AiHelloMsg from "./AiHelloMsg";
 import { useSelector } from "react-redux";
 
 const AiMessageArea = () => {
-  const { messages, currentConversation } = useSelector((state) => state.chat);
+  const { messages } = useSelector((state) => state.chat);
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center py-12 overflow-y-auto no-scrollbar">

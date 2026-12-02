@@ -8,13 +8,13 @@ import { useSelector } from "react-redux";
 const AIAgentPage = () => {
   const { accessToken } = useSelector((state) => state.auth);
 
-  const { handleAllConversation } = useChatHook();
+  const { handleAllConversation, handleUserMessage , handleUserMessageSend} = useChatHook();
 
   useEffect(() => {
     if (!accessToken) return;
     handleAllConversation(accessToken);
   }, [accessToken]);
-  
+
   return (
     <div className="w-full h-screen overflow-hidden bg-[var(--main-bg)] text-[var(--text-color)] flex">
       {/* SIDEBAR */}
@@ -60,6 +60,7 @@ const AIAgentPage = () => {
             <div className="max-w-3xl mx-auto">
               <div className="border border-white/15 rounded-2xl bg-[var(--main-bg-2)]/70 focus-within:border-[var(--primary-color)]/60 transition-all shadow-2xl">
                 <textarea
+                  onInput={(e) => handleUserMessage(e)}
                   placeholder="Assign a task to your agent..."
                   rows={2}
                   className="w-full resize-none bg-transparent outline-none border-none px-5 pt-5 pb-3 text-sm text-white placeholder:text-white/30"
@@ -80,7 +81,7 @@ const AIAgentPage = () => {
                     </span>
                   </div>
 
-                  <button className="w-10 h-10 rounded-xl bg-[var(--primary-color)] text-white flex items-center justify-center hover:bg-[var(--primary-color2)] transition">
+                  <button onClick={() => handleUserMessageSend()} className="w-10 h-10 rounded-xl bg-[var(--primary-color)] text-white flex items-center justify-center hover:bg-[var(--primary-color2)] transition">
                     <Send size={17} />
                   </button>
                 </div>
