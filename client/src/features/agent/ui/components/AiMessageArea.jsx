@@ -6,7 +6,7 @@ const AiMessageArea = () => {
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center py-12 overflow-y-auto no-scrollbar">
-      {currentConversation ? (
+      {messages?.length ? (
         <div className="h-full w-full flex flex-col gap-6 p-5 overflow-y-auto no-scrollbar ">
           {messages?.map((msg, index) => (
             <div

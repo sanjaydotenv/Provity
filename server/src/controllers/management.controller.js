@@ -118,11 +118,13 @@ const savePlanTasksController = async (req, res) => {
 
 const getAllPlanController = async (req, res) => {
   try {
+    // GET ALL USER PLANS
     const plans = await planModel
       .find({ user: req.user.id })
       .sort({ _id: -1 })
       .lean();
 
+    // GET TASK STATISTICS
     const taskStats = await planTaskModel.aggregate([
       {
         $match: {
@@ -146,27 +148,42 @@ const getAllPlanController = async (req, res) => {
       },
     ]);
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    // CURRENT TIME
+    const now = new Date();
 
+    // CALCULATE PLAN STATUS
     const updatedPlans = plans.map((plan) => {
       const stats = taskStats.find(
         (task) => task._id.toString() === plan._id.toString(),
       );
 
       const totalTasks = stats?.totalTasks || 0;
+
       const completedTasks = stats?.completedTasks || 0;
+
+      const pendingTasks = totalTasks - completedTasks;
 
       const allTasksCompleted = totalTasks > 0 && totalTasks === completedTasks;
 
-      const endDate = new Date(plan.endDate);
-      endDate.setHours(0, 0, 0, 0);
+      // PLAN CREATION TIME
+      const createdAt = new Date(plan.createdAt);
+
+      // DURATION IN DAYS
+      const duration = Number(plan.duration);
+
+      // CALCULATE EXPIRY TIME
+      const expiresAt = new Date(
+        createdAt.getTime() + duration * 24 * 60 * 60 * 1000,
+      );
+
+      // CHECK EXPIRY
+      const isExpired = now >= expiresAt;
 
       let status;
 
       if (allTasksCompleted) {
         status = "completed";
-      } else if (endDate < today) {
+      } else if (isExpired) {
         status = "Expired";
       } else {
         status = "Active";
@@ -174,21 +191,29 @@ const getAllPlanController = async (req, res) => {
 
       return {
         ...plan,
+
+        // AUTOMATIC PLAN TIMING
+        startedAt: createdAt,
+        expiresAt,
+
+        // PLAN STATUS
         status,
+
+        // TASK STATISTICS
         totalTasks,
         completedTasks,
-        pendingTasks: totalTasks - completedTasks,
+        pendingTasks,
       };
     });
 
     // UPDATE DATABASE STATUS
-
     const bulkOperations = updatedPlans
       .filter((plan) => {
-        return (
-          plans.find((p) => p._id.toString() === plan._id.toString())
-            ?.status !== plan.status
+        const originalPlan = plans.find(
+          (p) => p._id.toString() === plan._id.toString(),
         );
+
+        return originalPlan.status !== plan.status;
       })
       .map((plan) => ({
         updateOne: {
@@ -204,17 +229,19 @@ const getAllPlanController = async (req, res) => {
         },
       }));
 
+    // BULK UPDATE
     if (bulkOperations.length > 0) {
       await planModel.bulkWrite(bulkOperations);
     }
 
+    // RESPONSE
     res.status(200).json({
       success: true,
       message: "Plans retrieved successfully",
       plans: updatedPlans,
     });
   } catch (error) {
-    console.log(error);
+    console.log("Get All Plans Error:", error);
 
     res.status(500).json({
       success: false,

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   createPlanAPI,
@@ -33,7 +33,6 @@ export const useManagementHook = () => {
     endDate: "",
   });
 
-  // Calculate End Date
   const calculateEndDate = (startDate, duration) => {
     if (!startDate || !duration || Number(duration) < 1) {
       return "";

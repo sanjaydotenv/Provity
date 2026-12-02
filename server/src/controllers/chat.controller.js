@@ -102,7 +102,9 @@ const getConversationByConversationId = async (req, res) => {
 const getAllConversationByUserId = async (req, res) => {
   const { id } = req.user;
 
-  const conversations = await conversationModel.find({ userId: id });
+  const conversations = await conversationModel
+    .find({ userId: id })
+    .sort({ createdAt: -1 });
 
   return res.status(200).json({
     message: "All Convesration fetched successfully",
@@ -121,7 +123,6 @@ const getMessagesByConversationId = async (req, res) => {
     message: "all messages fetched successfully",
     messages,
   });
-  
 };
 
 export default {
