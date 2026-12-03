@@ -7,7 +7,6 @@ const chatSlice = createSlice({
     allConversation: [],
     messages: [],
     conversation: null,
-    aiLatestMessages: null,
     currentConversation: null,
   },
 
@@ -27,6 +26,18 @@ const chatSlice = createSlice({
     addMessage: (state, action) => {
       state.messages.push(action.payload);
     },
+
+    updateLastMessage: (state, action) => {
+      const lastMessage = state.messages[state.messages.length - 1];
+
+      if (lastMessage && lastMessage.role === "assistant") {
+        lastMessage.content += action.payload;
+      }
+    },
+
+    clearMessages: (state) => {
+      state.messages = [];
+    },
   },
 });
 
@@ -35,6 +46,8 @@ export const {
   setMessages,
   setCurrentConversation,
   addMessage,
+  updateLastMessage,
+  clearMessages,
 } = chatSlice.actions;
 
 export default chatSlice.reducer;

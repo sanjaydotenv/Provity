@@ -9,6 +9,7 @@ import {
   setAllConversation,
   setCurrentConversation,
   setMessages,
+  updateLastMessage,
 } from "../state/chat.slice";
 import { useState } from "react";
 
@@ -41,36 +42,84 @@ export const useChatHook = () => {
   };
 
   const handleUserMessageSend = async () => {
-    console.log(userMessage);
+    if (!userMessage.trim()) return;
 
-    // New message object
-    const newMessage = {
-      role: "user",
-      content: userMessage,
-    };
+    const content = userMessage;
 
-    dispatch(addMessage(newMessage));
-
-    const response = await chatAPI(
-      userMessage,
-      currentConversation,
-      accessToken,
+    dispatch(
+      addMessage({
+        role: "user",
+        content,
+      }),
     );
 
-    const reader = response.body.getReader();
+    dispatch(
+      addMessage({
+        role: "assistant",
+        content: "",
+      }),
+    );
 
-    const decoder = new TextDecoder();
+    setUserMessage("");
 
-    while (true) {
-      const { done, value } = await reader.read();
+    try {
+      const response = await chatAPI(content, currentConversation, accessToken);
 
-      if (done) break;
+      if (!response.ok) {
+        throw new Error("API request failed");
+      }
 
-      const chunk = decoder.decode(value, {
-        stream: true,
-      });
+      const reader = response.body.getReader();
 
-      console.log(chunk);
+      const decoder = new TextDecoder();
+
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+
+        if (done) break;
+
+        buffer += decoder.decode(value, {
+          stream: true,
+        });
+
+        // SSE events ko separate karo
+        const events = buffer.split(/\r?\n\r?\n/);
+
+        // Incomplete event buffer mein rakho
+        buffer = events.pop() || "";
+
+        for (const event of events) {
+          const lines = event.split(/\r?\n/);
+
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+
+            const data = line.slice(5).trim();
+
+            if (!data) continue;
+
+            try {
+              const parsedData = JSON.parse(data);
+
+              if (parsedData.conversationId) {
+                dispatch(setCurrentConversation(parsedData.conversationId));
+
+                continue;
+              }
+
+              if (typeof parsedData === "string") {
+                dispatch(updateLastMessage(parsedData));
+              }
+            } catch (error) {
+              console.log("SSE parsing error:", data);
+            }
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Chat streaming error:", error);
     }
   };
 

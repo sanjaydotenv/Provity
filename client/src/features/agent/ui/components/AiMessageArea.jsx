@@ -7,8 +7,8 @@ const AiMessageArea = () => {
   return (
     <div className="flex-1 flex flex-col items-center justify-center py-12 overflow-y-auto no-scrollbar">
       {messages?.length ? (
-        <div className="h-full w-full flex flex-col gap-6 p-5 overflow-y-auto no-scrollbar ">
-          {messages?.map((msg, index) => (
+        <div className="h-full w-full flex flex-col gap-6 p-5 overflow-y-auto no-scrollbar">
+          {messages.map((msg, index) => (
             <div
               key={index}
               className={`flex w-full ${
@@ -22,7 +22,13 @@ const AiMessageArea = () => {
                     : "bg-[#1F1D1D] text-gray-200 border border-white/[0.06] rounded-bl-sm"
                 }`}
               >
-                <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+                <p className="whitespace-pre-wrap break-words">
+                  {msg.content || (
+                    <span className="animate-pulse text-gray-500">
+                      Thinking...
+                    </span>
+                  )}
+                </p>
               </div>
             </div>
           ))}
