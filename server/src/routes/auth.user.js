@@ -42,7 +42,7 @@ route.get(
 
       let isUserExist = await userModel.findOne({ Email });
 
-      // Handle Signup
+
       if (!isUserExist) {
         isUserExist = await userModel.create({
           UserName: user.displayName,
@@ -51,14 +51,12 @@ route.get(
         });
       }
 
-      // Generate JWT
       const refreshToken = jwt.sign(
         { id: isUserExist._id },
         _config.JWT_REFRESH_SECRET,
         { expiresIn: "7d" },
       );
 
-      // Store JWT in an HttpOnly cookie
       res.cookie("refreshToken", refreshToken, {
         httpOnly: true,
         sameSite: "lax",
@@ -66,7 +64,6 @@ route.get(
         path: "/",
       });
 
-      // Redirect to frontend
       return res.redirect("http://localhost:5173/dashboard");
     } catch (error) {
       console.error("Google OAuth error:", error);
