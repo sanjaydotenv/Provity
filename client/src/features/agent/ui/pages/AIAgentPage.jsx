@@ -8,7 +8,8 @@ import { useSelector } from "react-redux";
 const AIAgentPage = () => {
   const { accessToken } = useSelector((state) => state.auth);
 
-  const { handleAllConversation, handleUserMessage , handleUserMessageSend} = useChatHook();
+  const { handleAllConversation, handleUserMessage, handleUserMessageSend } =
+    useChatHook();
 
   useEffect(() => {
     if (!accessToken) return;
@@ -16,7 +17,14 @@ const AIAgentPage = () => {
   }, [accessToken]);
 
   return (
-    <div className="w-full h-screen overflow-hidden bg-[var(--main-bg)] text-[var(--text-color)] flex">
+    <div
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          handleUserMessageSend();
+        }
+      }}
+      className="w-full h-screen overflow-hidden bg-[var(--main-bg)] text-[var(--text-color)] flex"
+    >
       {/* SIDEBAR */}
       <AiSideBar />
 
@@ -81,7 +89,10 @@ const AIAgentPage = () => {
                     </span>
                   </div>
 
-                  <button onClick={() => handleUserMessageSend()} className="w-10 h-10 rounded-xl bg-[var(--primary-color)] text-white flex items-center justify-center hover:bg-[var(--primary-color2)] transition">
+                  <button
+                    onClick={() => handleUserMessageSend()}
+                    className="w-10 h-10 rounded-xl bg-[var(--primary-color)] text-white flex items-center justify-center hover:bg-[var(--primary-color2)] transition"
+                  >
                     <Send size={17} />
                   </button>
                 </div>
