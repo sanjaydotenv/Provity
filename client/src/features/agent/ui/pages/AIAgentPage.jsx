@@ -1,4 +1,12 @@
-import { Send, Activity, Paperclip, Mic, PanelLeftOpen, X } from "lucide-react";
+import {
+  Send,
+  Activity,
+  Paperclip,
+  Mic,
+  PanelLeftOpen,
+  X,
+  Square,
+} from "lucide-react";
 
 import AiSideBar from "../components/AiSideBar";
 import AiMessageArea from "../components/AiMessageArea";
@@ -6,28 +14,60 @@ import BackBtn from "../../../provity/ui/components/BackBtn";
 import MicBall from "../components/MicBall";
 
 import { useChatHook } from "../../hooks/chatHook";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 
 const AIAgentPage = () => {
   const [isMicOn, setIsMicOn] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordedAudio, setRecordedAudio] = useState(null);
+
+  const audioChunksRef = useRef([]);
+  const mediaRecorderRef = useRef(null);
+  const streamRef = useRef(null);
 
   const { accessToken } = useSelector((state) => state.auth);
 
   const { handleAllConversation, handleUserMessage, handleUserMessageSend } =
     useChatHook();
 
+  // Load conversations
   useEffect(() => {
     if (!accessToken) return;
 
     handleAllConversation(accessToken);
   }, [accessToken]);
 
-  // Close voice mode with Escape key
+  // Stop microphone and recording
+  const stopMicrophone = () => {
+    const mediaRecorder = mediaRecorderRef.current;
+
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+    }
+
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => {
+        track.stop();
+      });
+
+      streamRef.current = null;
+    }
+
+    setIsRecording(false);
+  };
+
+  // Close voice mode
+  const closeVoiceMode = () => {
+    stopMicrophone();
+    setIsMicOn(false);
+  };
+
+  // Escape key
   useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === "Escape") {
-        setIsMicOn(false);
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        closeVoiceMode();
       }
     };
 
@@ -37,6 +77,109 @@ const AIAgentPage = () => {
       window.removeEventListener("keydown", handleEscape);
     };
   }, []);
+
+  // Start microphone recording
+  const startRecording = async () => {
+    try {
+      // Request microphone permission
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+      });
+
+      streamRef.current = stream;
+
+      const mediaRecorder = new MediaRecorder(stream);
+
+      mediaRecorderRef.current = mediaRecorder;
+      audioChunksRef.current = [];
+
+      // Collect audio data
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      // Recording stopped
+      mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(audioChunksRef.current, {
+          type: mediaRecorder.mimeType,
+        });
+
+        console.log("Recorded audio:", audioBlob);
+        console.log("Audio size:", audioBlob.size, "bytes");
+
+        if (audioBlob.size > 0) {
+          const audioUrl = URL.createObjectURL(audioBlob);
+
+          setRecordedAudio((previousUrl) => {
+            if (previousUrl) {
+              URL.revokeObjectURL(previousUrl);
+            }
+
+            return audioUrl;
+          });
+        }
+
+        // Release microphone
+        if (streamRef.current) {
+          streamRef.current.getTracks().forEach((track) => {
+            track.stop();
+          });
+
+          streamRef.current = null;
+        }
+
+        setIsRecording(false);
+      };
+
+      mediaRecorder.start();
+
+      setIsRecording(true);
+    } catch (error) {
+      console.error("Microphone error:", error);
+
+      setIsRecording(false);
+      setIsMicOn(false);
+
+      alert("Microphone permission allow karo.");
+    }
+  };
+
+  // Mic button toggle
+  const handleMicClick = async () => {
+    if (mediaRecorderRef.current?.state === "recording") {
+      mediaRecorderRef.current.stop();
+      return;
+    }
+
+    await startRecording();
+  };
+
+  // Open voice mode and start microphone
+  const openVoiceMode = () => {
+    setIsMicOn(true);
+    handleMicClick();
+  };
+
+  // Cleanup on component unmount
+  useEffect(() => {
+    return () => {
+      if (mediaRecorderRef.current?.state === "recording") {
+        mediaRecorderRef.current.stop();
+      }
+
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => {
+          track.stop();
+        });
+      }
+
+      if (recordedAudio) {
+        URL.revokeObjectURL(recordedAudio);
+      }
+    };
+  }, [recordedAudio]);
 
   return (
     <div className="w-full h-screen overflow-hidden bg-[var(--main-bg)] text-[var(--text-color)] flex">
@@ -80,17 +223,17 @@ const AIAgentPage = () => {
           {/* MESSAGES */}
           <AiMessageArea />
 
-          {/* INPUT AREA - HIDE WHEN VOICE MODE IS OPEN */}
+          {/* INPUT AREA */}
           {!isMicOn && (
             <div className="sticky bottom-0 w-full pb-6 pt-4 bg-[var(--main-bg)]">
               <div className="max-w-3xl mx-auto">
                 <div className="border border-white/15 rounded-2xl bg-[var(--main-bg-2)]/70 focus-within:border-[var(--primary-color)]/60 transition-all shadow-2xl">
                   {/* TEXTAREA */}
                   <textarea
-                    onInput={(e) => handleUserMessage(e)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey) {
-                        e.preventDefault();
+                    onInput={handleUserMessage}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" && !event.shiftKey) {
+                        event.preventDefault();
                         handleUserMessageSend();
                       }
                     }}
@@ -113,7 +256,7 @@ const AIAgentPage = () => {
                       {/* MIC BUTTON */}
                       <button
                         type="button"
-                        onClick={() => setIsMicOn(true)}
+                        onClick={openVoiceMode}
                         className="p-2 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition"
                         title="Open voice mode"
                       >
@@ -128,7 +271,7 @@ const AIAgentPage = () => {
                     {/* SEND BUTTON */}
                     <button
                       type="button"
-                      onClick={() => handleUserMessageSend()}
+                      onClick={handleUserMessageSend}
                       className="w-10 h-10 rounded-xl bg-[var(--primary-color)] text-white flex items-center justify-center hover:bg-[var(--primary-color2)] transition"
                     >
                       <Send size={17} />
@@ -152,7 +295,7 @@ const AIAgentPage = () => {
           {/* CLOSE BUTTON */}
           <button
             type="button"
-            onClick={() => setIsMicOn(false)}
+            onClick={closeVoiceMode}
             className="absolute top-6 right-6 w-11 h-11 flex items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 hover:text-white hover:bg-white/10 transition"
             title="Close voice mode"
           >
@@ -161,15 +304,32 @@ const AIAgentPage = () => {
 
           {/* VOICE CONTENT */}
           <div className="flex flex-col items-center justify-center">
-            <MicBall isListening={true} />
+            <MicBall isListening={isRecording} />
 
             <span className="mt-4 text-[10px] uppercase tracking-[0.2em] text-white/30">
-              Voice mode
+              {isRecording ? "Listening..." : "Voice mode"}
             </span>
 
             <p className="mt-3 text-sm text-white/50">
-              Your personal AI assistant
+              {isRecording
+                ? "Speak to your personal AI assistant"
+                : "Recording stopped"}
             </p>
+
+            {/* STOP / RECORD BUTTON */}
+            <button
+              type="button"
+              onClick={handleMicClick}
+              className="mt-8 w-14 h-14 rounded-full flex items-center justify-center bg-[var(--primary-color)] text-white hover:bg-[var(--primary-color2)] transition"
+              title={isRecording ? "Stop recording" : "Start recording"}
+            >
+              {isRecording ? <Square size={20} /> : <Mic size={22} />}
+            </button>
+
+            {/* RECORDED AUDIO PLAYER */}
+            {recordedAudio && !isRecording && (
+              <audio src={recordedAudio} controls className="mt-6 w-[280px]" />
+            )}
           </div>
         </div>
       )}
