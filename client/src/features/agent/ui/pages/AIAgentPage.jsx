@@ -101,13 +101,45 @@ const AIAgentPage = () => {
       };
 
       // Recording stopped
-      mediaRecorder.onstop = () => {
+      mediaRecorder.onstop = async () => {
         const audioBlob = new Blob(audioChunksRef.current, {
           type: mediaRecorder.mimeType,
         });
 
         console.log("Recorded audio:", audioBlob);
         console.log("Audio size:", audioBlob.size, "bytes");
+
+        const formData = new FormData();
+
+        formData.append("audio", audioBlob, "recording.webm");
+
+        try {
+          // Backend ko HTTP POST request
+          const response = await fetch(
+            "/api/voice",
+            {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: formData,
+            },
+          );
+
+          const data = await response.json();
+
+          console.log("Backend response:", data);
+
+if (data.success && data.audioUrl) {
+  const audio = new Audio(
+    `http://localhost:3000${data.audioUrl}`
+  );
+
+  await audio.play();
+}
+        } catch (error) {
+          console.error("Audio upload error:", error);
+        }
 
         if (audioBlob.size > 0) {
           const audioUrl = URL.createObjectURL(audioBlob);
