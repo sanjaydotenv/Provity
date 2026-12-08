@@ -42,9 +42,10 @@ export const useChatHook = () => {
   };
 
   const handleUserMessageSend = async () => {
+    setUserMessage("");
     if (!userMessage.trim()) return;
 
-    const content = userMessage;
+    const content = userMessage.trim();
 
     dispatch(
       addMessage({
@@ -69,8 +70,11 @@ export const useChatHook = () => {
         throw new Error("API request failed");
       }
 
-      const reader = response.body.getReader();
+      if (!response.body) {
+        throw new Error("Response stream is missing");
+      }
 
+      const reader = response.body.getReader();
       const decoder = new TextDecoder();
 
       let buffer = "";
@@ -84,10 +88,8 @@ export const useChatHook = () => {
           stream: true,
         });
 
-        // SSE events ko separate karo
         const events = buffer.split(/\r?\n\r?\n/);
 
-        // Incomplete event buffer mein rakho
         buffer = events.pop() || "";
 
         for (const event of events) {
@@ -103,17 +105,44 @@ export const useChatHook = () => {
             try {
               const parsedData = JSON.parse(data);
 
-              if (parsedData.conversationId) {
+              // Conversation ID
+              if (parsedData.type === "conversation") {
                 dispatch(setCurrentConversation(parsedData.conversationId));
 
                 continue;
               }
 
-              if (typeof parsedData === "string") {
-                dispatch(updateLastMessage(parsedData));
+              // AI message chunk
+              if (parsedData.type === "message") {
+                dispatch(updateLastMessage(parsedData.content));
+
+                continue;
+              }
+
+              // Browser tool status
+              if (parsedData.type === "tool_status") {
+                console.log("Tool status:", parsedData.message);
+                continue;
+              }
+
+              // Browser tool result
+              if (parsedData.type === "tool_result") {
+                console.log("Tool result:", parsedData.result);
+                continue;
+              }
+
+              // Stream completed
+              if (parsedData.type === "done") {
+                console.log("Stream completed");
+                continue;
+              }
+
+              // Backend error
+              if (parsedData.type === "error") {
+                console.error("Backend error:", parsedData.message);
               }
             } catch (error) {
-              console.log("SSE parsing error:", data);
+              console.error("SSE parsing error:", error);
             }
           }
         }
@@ -128,5 +157,6 @@ export const useChatHook = () => {
     handleAllMessagesByConversationId,
     handleUserMessage,
     handleUserMessageSend,
+    userMessage
   };
 };

@@ -28,7 +28,7 @@ const AIAgentPage = () => {
 
   const { accessToken } = useSelector((state) => state.auth);
 
-  const { handleAllConversation, handleUserMessage, handleUserMessageSend } =
+  const { handleAllConversation, handleUserMessage, handleUserMessageSend , userMessage } =
     useChatHook();
 
   // Load conversations
@@ -115,28 +115,23 @@ const AIAgentPage = () => {
 
         try {
           // Backend ko HTTP POST request
-          const response = await fetch(
-            "/api/voice",
-            {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${accessToken}`,
-              },
-              body: formData,
+          const response = await fetch("/api/voice", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
             },
-          );
+            body: formData,
+          });
 
           const data = await response.json();
 
           console.log("Backend response:", data);
 
-if (data.success && data.audioUrl) {
-  const audio = new Audio(
-    `http://localhost:3000${data.audioUrl}`
-  );
+          if (data.success && data.audioUrl) {
+            const audio = new Audio(`http://localhost:3000${data.audioUrl}`);
 
-  await audio.play();
-}
+            await audio.play();
+          }
         } catch (error) {
           console.error("Audio upload error:", error);
         }
@@ -262,6 +257,7 @@ if (data.success && data.audioUrl) {
                 <div className="border border-white/15 rounded-2xl bg-[var(--main-bg-2)]/70 focus-within:border-[var(--primary-color)]/60 transition-all shadow-2xl">
                   {/* TEXTAREA */}
                   <textarea
+                  value={userMessage}
                     onInput={handleUserMessage}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" && !event.shiftKey) {

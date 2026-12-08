@@ -1,14 +1,15 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+const initialState = {
+  allConversation: [],
+  messages: [],
+  conversation: null,
+  currentConversation: null,
+};
+
 const chatSlice = createSlice({
   name: "chat",
-
-  initialState: {
-    allConversation: [],
-    messages: [],
-    conversation: null,
-    currentConversation: null,
-  },
+  initialState,
 
   reducers: {
     setAllConversation: (state, action) => {
@@ -31,7 +32,7 @@ const chatSlice = createSlice({
       const lastMessage = state.messages[state.messages.length - 1];
 
       if (lastMessage && lastMessage.role === "assistant") {
-        lastMessage.content += action.payload;
+        lastMessage.content = (lastMessage.content || "") + action.payload;
       }
     },
 

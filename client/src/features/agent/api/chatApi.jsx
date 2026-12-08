@@ -19,10 +19,14 @@ export const getAllMessagesByConversationIdAPI = async (
   });
 };
 
-export const chatAPI = (content, conversationId, accessToken) => {
-  console.log(content , conversationId , accessToken)
-  const response = fetch("/api/agent/chat", {
-    method: "post",
+export const chatAPI = async (
+  content,
+  conversationId,
+  accessToken
+) => {
+  return await fetch("/api/agent/chat", {
+    method: "POST",
+
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${accessToken}`,
@@ -33,6 +37,4 @@ export const chatAPI = (content, conversationId, accessToken) => {
       conversationId,
     }),
   });
-
-  return response;
-};
+};;
