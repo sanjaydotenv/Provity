@@ -4,7 +4,7 @@ import generateTitle from "../services/agent/ai-title.model.js";
 import messageModel from "../models/message.model.js";
 import { HumanMessage, AIMessage, SystemMessage, ToolMessage } from "langchain";
 import model from "../services/agent/model.service.js";
-import { browserTool } from "../services/tools/BrowserTool.js";
+import { openBrowser } from "../services/tools/BrowserTool.js";
 
 const handleConversation = async (req, res) => {
   try {
@@ -93,10 +93,10 @@ Keep all your existing:
       conversationId: conversation._id,
     });
 
-    const tools = [browserTool];
+    const tools = [openBrowser];
 
     const toolsByName = {
-      browser_tool: browserTool,
+      open_browser: openBrowser,
     };
 
     const modelWithTools = model.bindTools(tools);
