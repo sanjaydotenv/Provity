@@ -18,11 +18,13 @@ import {
 import { toast } from "react-toastify";
 
 export const useManagementHook = () => {
+
   const durations = [7, 10, 15, 30];
 
   const { accessToken } = useSelector((state) => state.auth);
   const { navigate } = useNavigateHook();
 
+  
   const dispatch = useDispatch();
 
   const [planData, setPlanData] = useState({
