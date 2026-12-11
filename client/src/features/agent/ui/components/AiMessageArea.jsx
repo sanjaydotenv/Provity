@@ -3,25 +3,50 @@ import AiThinking from "./AiThinking";
 import { useSelector } from "react-redux";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 const AiMessageArea = () => {
   const { messages } = useSelector((state) => state.chat);
 
-  const messageEndRef = useRef(null);
+  const scrollContainerRef = useRef(null);
 
-  // Automatically scroll to latest message
-  useEffect(() => {
-    messageEndRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "end",
-    });
+  // Track whether user is near bottom
+  const shouldAutoScroll = useRef(true);
+
+  // Detect manual scrolling
+  const handleScroll = () => {
+    const container = scrollContainerRef.current;
+
+    if (!container) return;
+
+    const distanceFromBottom =
+      container.scrollHeight - container.scrollTop - container.clientHeight;
+
+    shouldAutoScroll.current = distanceFromBottom < 120;
+  };
+
+  // Auto scroll during AI streaming
+  useLayoutEffect(() => {
+    const container = scrollContainerRef.current;
+
+    if (!container || !shouldAutoScroll.current) return;
+
+    // Instant scroll prevents repeated animation lag
+    container.scrollTop = container.scrollHeight;
   }, [messages]);
-  
+
   return (
-    <div className="flex-1 min-h-0 w-full overflow-hidden">
+    <div className="flex-1 min-h-0 min-w-0 w-full overflow-hidden">
       {messages?.length ? (
-        <div className="h-full w-full overflow-y-auto no-scrollbar scroll-smooth">
+        <div
+          ref={scrollContainerRef}
+          className="h-full w-full overflow-y-auto overflow-x-hidden "
+          style={{
+            scrollBehavior: "auto",
+            overscrollBehavior: "contain",
+            WebkitOverflowScrolling: "touch",
+          }}
+        >
           <div className="w-full max-w-4xl mx-auto flex flex-col gap-8 px-4 md:px-8 py-8">
             {messages.map((msg, index) => (
               <div
@@ -121,9 +146,7 @@ const AiMessageArea = () => {
                             </pre>
                           ),
 
-                          hr: () => (
-                            <hr className="border-white/[0.08] my-7" />
-                          ),
+                          hr: () => <hr className="border-white/[0.08] my-7" />,
 
                           table: ({ children }) => (
                             <div className="overflow-x-auto my-5 rounded-xl border border-white/[0.08]">
@@ -166,9 +189,6 @@ const AiMessageArea = () => {
                 </div>
               </div>
             ))}
-
-            {/* Auto scroll target */}
-            <div ref={messageEndRef} />
           </div>
         </div>
       ) : (

@@ -28,8 +28,12 @@ const AIAgentPage = () => {
 
   const { accessToken } = useSelector((state) => state.auth);
 
-  const { handleAllConversation, handleUserMessage, handleUserMessageSend , userMessage } =
-    useChatHook();
+  const {
+    handleAllConversation,
+    handleUserMessage,
+    handleUserMessageSend,
+    userMessage,
+  } = useChatHook();
 
   // Load conversations
   useEffect(() => {
@@ -246,7 +250,7 @@ const AIAgentPage = () => {
         </header>
 
         {/* CHAT WORKSPACE */}
-        <main className="relative flex-1 min-h-0 flex flex-col max-w-6xl w-full mx-auto px-4 md:px-8">
+       <main className="relative flex-1 min-h-0 min-w-0 flex flex-col max-w-6xl w-full mx-auto px-4 md:px-8">
           {/* MESSAGES */}
           <AiMessageArea />
 
@@ -257,7 +261,7 @@ const AIAgentPage = () => {
                 <div className="border border-white/15 rounded-2xl bg-[var(--main-bg-2)]/70 focus-within:border-[var(--primary-color)]/60 transition-all shadow-2xl">
                   {/* TEXTAREA */}
                   <textarea
-                  value={userMessage}
+                    value={userMessage}
                     onInput={handleUserMessage}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" && !event.shiftKey) {

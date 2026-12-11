@@ -80,10 +80,6 @@
   background: #090909;
 }
 
-/* Smooth scrolling */
-html {
-  scroll-behavior: smooth;
-}
 
 @keyframes toastIn {
   from {
